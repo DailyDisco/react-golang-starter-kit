@@ -19,7 +19,7 @@ func TestGetSettingsByCategory_MissingCategory(t *testing.T) {
 	r.Get("/settings/{category}", GetSettingsByCategory)
 
 	// Request without category param
-	req := httptest.NewRequest(http.MethodGet, "/settings/", nil)
+	req := httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/settings/", nil)
 	w := httptest.NewRecorder()
 
 	// Use empty string as category
