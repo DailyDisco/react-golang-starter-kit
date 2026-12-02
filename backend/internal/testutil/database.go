@@ -107,8 +107,12 @@ func SetupTestDB(t *testing.T) *gorm.DB {
 
 	db := GetTestDB(t)
 
-	// Run migrations only once across all tests
+	// Run GORM AutoMigrate only if SQL migrations (golang-migrate) have not already initialized the schema.
+	// Running AutoMigrate on top of SQL-migrated tables fails when GORM tries to drop SQL-named UNIQUE constraints.
 	migrateOnce.Do(func() {
+		if db.Migrator().HasTable("schema_migrations") {
+			return
+		}
 		migrateErr = db.AutoMigrate(
 			&models.User{},
 			&models.TokenBlacklist{},
