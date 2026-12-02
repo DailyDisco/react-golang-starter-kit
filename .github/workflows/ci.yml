@@ -291,8 +291,13 @@ jobs:
     timeout-minutes: 20
     needs: changes
     if: needs.changes.outputs.backend == 'true'
+    permissions:
+      contents: read
+      security-events: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Go
         uses: actions/setup-go@v6
@@ -306,12 +311,12 @@ jobs:
         with:
           version: latest
           working-directory: ${{ env.BACKEND_DIR }}
-          args: --timeout=5m --output.text.path=stdout --output.sarif.path=golangci-results.sarif
-          only-new-issues: true
+          args: --timeout=5m --new-from-rev=${{ github.event.pull_request.base.sha || github.event.before || 'origin/master' }} --output.text.path=stdout --output.sarif.path=golangci-results.sarif
           install-mode: go-install
 
       - name: Upload Go lint SARIF
-        if: always()
+        if: always() && hashFiles('backend/golangci-results.sarif') != ''
+        continue-on-error: true
         uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: ${{ env.BACKEND_DIR }}/golangci-results.sarif
@@ -514,6 +519,9 @@ jobs:
     timeout-minutes: 15
     needs: [changes, backend-checks]
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    permissions:
+      contents: read
+      security-events: write
     steps:
       - uses: actions/checkout@v4
 
