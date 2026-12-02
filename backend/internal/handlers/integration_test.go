@@ -58,11 +58,9 @@ func setupTestDB(t *testing.T) *gorm.DB {
 	})
 	require.NoError(t, err, "Failed to connect to test database")
 
-	// Auto-migrate test tables only if SQL migrations (golang-migrate) have not already initialized the schema
-	if !db.Migrator().HasTable("schema_migrations") {
-		err = db.AutoMigrate(&models.User{}, &models.TokenBlacklist{})
-		require.NoError(t, err, "Failed to migrate test database")
-	}
+	// Auto-migrate test tables
+	err = db.AutoMigrate(&models.User{}, &models.TokenBlacklist{})
+	require.NoError(t, err, "Failed to migrate test database")
 
 	// Set global DB for handlers
 	database.DB = db
