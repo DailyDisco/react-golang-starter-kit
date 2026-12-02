@@ -1,5 +1,5 @@
 # Development stage
-FROM golang:1.26-alpine AS development
+FROM golang:1.27-alpine AS development
 
 # Install development tools and Air for hot reloading
 RUN apk add --no-cache \
@@ -40,7 +40,7 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
 CMD ["air", "-c", ".air.toml"]
 
 # Production build stage
-FROM golang:1.26-alpine AS builder
+FROM golang:1.27-alpine AS builder
 
 # Install build dependencies
 RUN apk add --no-cache \
@@ -75,7 +75,7 @@ RUN go build \
     ./cmd
 
 # Production runtime stage (Alpine with minimal deps)
-FROM alpine:3.19 AS production
+FROM alpine:3.24 AS production
 
 # Install runtime dependencies
 RUN apk add --no-cache \

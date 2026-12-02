@@ -1,4 +1,5 @@
 import { Badge } from "@/components/ui/badge";
+import { GithubIcon } from "@/components/ui/brand-icons";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { SettingsLayout } from "@/layouts/SettingsLayout";
@@ -7,7 +8,7 @@ import { API_BASE_URL } from "@/services/api/client";
 import { SettingsService, type ConnectedAccount } from "@/services/settings/settingsService";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { Check, Github, Link2, Loader2, Unlink } from "lucide-react";
+import { Check, Link2, Loader2, Unlink } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
@@ -32,7 +33,7 @@ function ConnectedAccountsPage() {
       id: "github",
       nameKey: "connectedAccounts.providers.github.name",
       descriptionKey: "connectedAccounts.providers.github.description",
-      icon: Github,
+      icon: GithubIcon,
       color: "bg-gray-900 text-white hover:bg-gray-800",
     },
   ];

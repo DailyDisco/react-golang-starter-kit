@@ -12,8 +12,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  NODE_VERSION: "20"
-  GO_VERSION: "1.26"
+  NODE_VERSION: "22"
+  GO_VERSION: "1.27"
   FRONTEND_DIR: frontend
   BACKEND_DIR: backend
 
@@ -267,7 +267,7 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/master' && needs.changes.outputs.frontend == 'true'
     strategy:
       matrix:
-        node-version: ["22"]
+        node-version: ["24"]
     steps:
       - uses: actions/checkout@v6
 
@@ -487,7 +487,7 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/master' && needs.changes.outputs.backend == 'true'
     strategy:
       matrix:
-        go-version: ["1.24"]
+        go-version: ["1.27"]
     steps:
       - uses: actions/checkout@v6
 
@@ -534,7 +534,7 @@ jobs:
           cache-to: type=gha,mode=max
 
       - name: Run Trivy vulnerability scanner (backend)
-        uses: aquasecurity/trivy-action@0.33.1
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: "backend:scan"
           format: "sarif"
@@ -550,7 +550,7 @@ jobs:
           category: "container-backend"
 
       - name: Run Trivy (table output for logs)
-        uses: aquasecurity/trivy-action@0.33.1
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: "backend:scan"
           format: "table"
@@ -559,7 +559,7 @@ jobs:
           ignore-unfixed: true
 
       - name: Scan Dockerfile for misconfigurations
-        uses: aquasecurity/trivy-action@0.33.1
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: "config"
           scan-ref: "${{ env.BACKEND_DIR }}"

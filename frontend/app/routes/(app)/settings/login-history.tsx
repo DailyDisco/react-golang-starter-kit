@@ -1,4 +1,5 @@
 import { Badge } from "@/components/ui/badge";
+import { ChromeIcon } from "@/components/ui/brand-icons";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { SettingsLayout } from "@/layouts/SettingsLayout";
@@ -8,7 +9,7 @@ import { loginHistoryQueryOptions } from "@/lib/route-query-options";
 import { SettingsService, type LoginHistoryEntry } from "@/services/settings/settingsService";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { AlertTriangle, Check, Chrome, Clock, Globe, MapPin, Monitor, RefreshCw, Smartphone, X } from "lucide-react";
+import { AlertTriangle, Check, Clock, Globe, MapPin, Monitor, RefreshCw, Smartphone, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 export const Route = createFileRoute("/(app)/settings/login-history")({
@@ -44,7 +45,7 @@ function LoginHistoryPage() {
   };
 
   const getBrowserIcon = (browser: string) => {
-    return <Chrome className="h-4 w-4" />;
+    return <ChromeIcon className="h-4 w-4" />;
   };
 
   const formatDate = (dateString: string) => {
