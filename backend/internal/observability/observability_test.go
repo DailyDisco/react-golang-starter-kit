@@ -7,6 +7,7 @@ import (
 
 	"react-golang-starter/internal/contextkeys"
 
+	"github.com/getsentry/sentry-go"
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/rs/zerolog"
 )
@@ -527,5 +528,36 @@ func TestMetricsRegistry(t *testing.T) {
 		if !metricNames[name] {
 			t.Errorf("Expected metric %q not found in registry", name)
 		}
+	}
+}
+
+func TestCaptureError_FormatsNumericUserIDAndExtrasContext(t *testing.T) {
+	var captured *sentry.Event
+	err := sentry.Init(sentry.ClientOptions{
+		BeforeSend: func(event *sentry.Event, _ *sentry.EventHint) *sentry.Event {
+			captured = event
+			return nil
+		},
+	})
+	if err != nil {
+		t.Fatalf("sentry.Init failed: %v", err)
+	}
+
+	ctx := context.Background()
+	ctx = context.WithValue(ctx, contextkeys.RequestIDKey, "req-65")
+	ctx = context.WithValue(ctx, contextkeys.UserIDKey, uint(65))
+
+	CaptureError(ctx, errors.New("boom"), map[string]interface{}{"key": "val"})
+	sentry.Flush(1)
+
+	if captured == nil {
+		t.Fatal("expected BeforeSend to capture event")
+	}
+	if captured.User.ID != "65" {
+		t.Errorf("captured.User.ID = %q, want %q", captured.User.ID, "65")
+	}
+	extrasCtx, ok := captured.Contexts["extras"]
+	if !ok || extrasCtx["key"] != "val" {
+		t.Errorf("captured.Contexts[\"extras\"] = %v, want key=val", captured.Contexts["extras"])
 	}
 }

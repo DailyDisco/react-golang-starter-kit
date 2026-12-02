@@ -171,10 +171,9 @@ func TestIdempotencyMiddleware_SafeMethods(t *testing.T) {
 
 func TestIdempotencyConfig_HeaderVariations(t *testing.T) {
 	t.Run("default header name", func(t *testing.T) {
-		config := LoadIdempotencyConfig()
 		// Clear any env overrides
 		t.Setenv("IDEMPOTENCY_HEADER", "")
-		config = LoadIdempotencyConfig()
+		config := LoadIdempotencyConfig()
 
 		// Default should be "Idempotency-Key"
 		expected := "Idempotency-Key"

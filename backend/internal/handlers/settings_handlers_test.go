@@ -14,16 +14,13 @@ import (
 // ============ Settings Handlers Tests ============
 
 func TestGetSettingsByCategory_MissingCategory(t *testing.T) {
-	req := httptest.NewRequest(http.MethodGet, "/settings/", nil)
-	w := httptest.NewRecorder()
-
 	// Create router to handle URL params
 	r := chi.NewRouter()
 	r.Get("/settings/{category}", GetSettingsByCategory)
 
 	// Request without category param
-	req = httptest.NewRequest(http.MethodGet, "/settings/", nil)
-	w = httptest.NewRecorder()
+	req := httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/settings/", nil)
+	w := httptest.NewRecorder()
 
 	// Use empty string as category
 	rctx := chi.NewRouteContext()

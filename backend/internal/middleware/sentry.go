@@ -168,16 +168,16 @@ func SentryMiddleware(config *SentryConfig) func(next http.Handler) http.Handler
 func CaptureError(err error, ctx context.Context, extras map[string]interface{}) {
 	if hub := sentry.GetHubFromContext(ctx); hub != nil {
 		hub.WithScope(func(scope *sentry.Scope) {
-			for key, value := range extras {
-				scope.SetExtra(key, value)
+			if len(extras) > 0 {
+				scope.SetContext("extras", extras)
 			}
 			hub.CaptureException(err)
 		})
 	} else {
 		// Fallback to global hub if no context hub
 		sentry.WithScope(func(scope *sentry.Scope) {
-			for key, value := range extras {
-				scope.SetExtra(key, value)
+			if len(extras) > 0 {
+				scope.SetContext("extras", extras)
 			}
 			sentry.CaptureException(err)
 		})
