@@ -3,6 +3,7 @@ package observability
 
 import (
 	"context"
+	"strconv"
 
 	"react-golang-starter/internal/contextkeys"
 
@@ -91,13 +92,13 @@ func CaptureError(ctx context.Context, err error, extras map[string]interface{})
 
 	if cc.UserID != 0 {
 		hub.Scope().SetUser(sentry.User{
-			ID: string(rune(cc.UserID)),
+			ID: strconv.FormatUint(uint64(cc.UserID), 10),
 		})
 	}
 
 	// Add extras
-	for k, v := range extras {
-		hub.Scope().SetExtra(k, v)
+	if len(extras) > 0 {
+		hub.Scope().SetContext("extras", extras)
 	}
 
 	// Capture the error
@@ -121,8 +122,8 @@ func CaptureMessage(ctx context.Context, message string, level sentry.Level, ext
 	hub.Scope().SetTag("trace_id", cc.TraceID)
 	hub.Scope().SetLevel(level)
 
-	for k, v := range extras {
-		hub.Scope().SetExtra(k, v)
+	if len(extras) > 0 {
+		hub.Scope().SetContext("extras", extras)
 	}
 
 	eventID := hub.CaptureMessage(message)

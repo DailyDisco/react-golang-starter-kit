@@ -3,6 +3,7 @@ package mocks
 import (
 	"context"
 	"errors"
+	"strconv"
 	"sync"
 	"time"
 
@@ -1587,10 +1588,10 @@ func NewMockUsagePeriodRepository() *MockUsagePeriodRepository {
 
 func (m *MockUsagePeriodRepository) makeKey(userID, orgID *uint, periodStart string) string {
 	if userID != nil {
-		return "user-" + string(rune(*userID)) + "-" + periodStart
+		return "user-" + strconv.FormatUint(uint64(*userID), 10) + "-" + periodStart
 	}
 	if orgID != nil {
-		return "org-" + string(rune(*orgID)) + "-" + periodStart
+		return "org-" + strconv.FormatUint(uint64(*orgID), 10) + "-" + periodStart
 	}
 	return ""
 }
