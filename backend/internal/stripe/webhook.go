@@ -404,7 +404,7 @@ func handleSubscriptionUpdated(ctx context.Context, sub *stripe.Subscription) {
 
 	// Get the price ID from the first item (may have changed on plan upgrade/downgrade)
 	var priceID string
-	if len(sub.Items.Data) > 0 {
+	if sub.Items != nil && len(sub.Items.Data) > 0 && sub.Items.Data[0].Price != nil {
 		priceID = sub.Items.Data[0].Price.ID
 	}
 

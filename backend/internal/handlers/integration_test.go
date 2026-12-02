@@ -19,6 +19,7 @@ import (
 	"time"
 
 	"react-golang-starter/internal/auth"
+	"react-golang-starter/internal/cache"
 	"react-golang-starter/internal/database"
 	"react-golang-starter/internal/models"
 
@@ -409,6 +410,12 @@ func TestIntegration_AccountLockout(t *testing.T) {
 func TestIntegration_HealthCheck(t *testing.T) {
 	db := setupTestDB(t)
 	defer cleanupTestDB(t, db)
+
+	cacheCfg := cache.DefaultConfig()
+	cacheCfg.Enabled = true
+	cacheCfg.Type = "memory"
+	require.NoError(t, cache.Initialize(cacheCfg))
+	defer func() { _ = cache.Close() }()
 
 	service := NewService()
 

@@ -23,6 +23,8 @@ func logEntryAsync(userID *uint, targetType string, targetID *uint, action strin
 		TargetType: targetType,
 		TargetID:   targetID,
 		Action:     action,
+		Changes:    "{}",
+		Metadata:   "{}",
 		CreatedAt:  time.Now().Format(time.RFC3339),
 	}
 
@@ -61,6 +63,8 @@ func logWithMetadataAsync(userID *uint, targetType string, targetID *uint, actio
 		TargetType: targetType,
 		TargetID:   targetID,
 		Action:     action,
+		Changes:    "{}",
+		Metadata:   "{}",
 		CreatedAt:  time.Now().Format(time.RFC3339),
 	}
 

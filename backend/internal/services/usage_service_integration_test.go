@@ -12,18 +12,28 @@ import (
 	"gorm.io/gorm"
 )
 
-// testUsageSetup creates the service and returns cleanup function
+// testUsageSetup creates the service and returns cleanup function.
+// UsageService runs background worker goroutines that query the database concurrently,
+// so it must use the pooled *gorm.DB rather than a single-connection transaction.
 func testUsageSetup(t *testing.T) (*UsageService, *gorm.DB, func()) {
 	t.Helper()
 	testutil.SkipIfNotIntegration(t)
 
 	db := testutil.SetupTestDB(t)
-	tt := testutil.NewTestTransaction(t, db)
-	svc := NewUsageService(tt.DB)
+	cleanUsageTables := func() {
+		db.Exec("DELETE FROM usage_alerts")
+		db.Exec("DELETE FROM usage_periods")
+		db.Exec("DELETE FROM usage_events")
+		db.Exec("DELETE FROM organizations WHERE slug LIKE 'test-org-usage%'")
+		db.Exec("DELETE FROM users WHERE email LIKE '%@example.com'")
+	}
+	cleanUsageTables()
 
-	return svc, tt.DB, func() {
+	svc := NewUsageService(db)
+
+	return svc, db, func() {
 		svc.Shutdown()
-		tt.Rollback()
+		cleanUsageTables()
 	}
 }
 
@@ -596,10 +606,7 @@ func TestUsageService_Shutdown_Integration(t *testing.T) {
 	testutil.SkipIfNotIntegration(t)
 
 	db := testutil.SetupTestDB(t)
-	tt := testutil.NewTestTransaction(t, db)
-	defer tt.Rollback()
-
-	svc := NewUsageService(tt.DB)
+	svc := NewUsageService(db)
 
 	// Shutdown should not panic
 	svc.Shutdown()

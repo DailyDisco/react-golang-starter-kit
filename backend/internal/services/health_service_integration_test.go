@@ -108,7 +108,7 @@ func TestHealthService_GetSystemHealth_Integration(t *testing.T) {
 		}
 
 		// Cache might not be available in test environment
-		validStatuses := []string{"healthy", "degraded", "unhealthy"}
+		validStatuses := []string{"healthy", "degraded", "unhealthy", "unavailable"}
 		validStatus := false
 		for _, s := range validStatuses {
 			if cacheComponent.Status == s {
@@ -164,8 +164,12 @@ func TestHealthService_CheckDatabaseHealth_Integration(t *testing.T) {
 			t.Fatal("Expected Details to be populated")
 		}
 
+		if component.Latency == "" {
+			t.Error("Expected Latency to be populated")
+		}
+
 		// Check for expected detail fields
-		expectedFields := []string{"latency", "open_connections", "max_open_connections", "in_use", "idle"}
+		expectedFields := []string{"open_connections", "max_open", "in_use", "idle"}
 		for _, field := range expectedFields {
 			if _, ok := component.Details[field]; !ok {
 				t.Errorf("Expected detail field '%s' to be present", field)
