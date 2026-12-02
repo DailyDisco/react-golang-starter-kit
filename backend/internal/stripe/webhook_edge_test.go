@@ -154,8 +154,13 @@ func TestWebhookEdgeCases_Integration(t *testing.T) {
 
 		createTestOrgSubscription(t, org.ID, owner.UserID, "sub_deleted_org", models.SubscriptionStatusActive)
 
-		// Delete the organization (soft delete via GORM)
-		database.DB.Delete(&org)
+		// Remove org members referencing the org before hard-deleting the organization
+		if err := database.DB.Where("organization_id = ?", org.ID).Delete(&models.OrganizationMember{}).Error; err != nil {
+			t.Fatalf("Failed to delete organization members: %v", err)
+		}
+		if err := database.DB.Delete(&org).Error; err != nil {
+			t.Fatalf("Failed to delete organization: %v", err)
+		}
 
 		// Simulate subscription update
 		now := time.Now().Unix()

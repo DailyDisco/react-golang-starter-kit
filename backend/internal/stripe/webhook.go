@@ -242,6 +242,13 @@ func handleSubscriptionCreated(ctx context.Context, sub *stripe.Subscription) {
 		Str("status", string(sub.Status)).
 		Msg("subscription created")
 
+	// Idempotency check: skip duplicate subscription.created deliveries
+	var existing models.Subscription
+	if err := database.DB.WithContext(ctx).Where("stripe_subscription_id = ?", sub.ID).First(&existing).Error; err == nil {
+		log.Info().Str("subscription_id", sub.ID).Msg("subscription already exists, skipping duplicate webhook")
+		return
+	}
+
 	// Find owner (user or org) by Stripe customer ID
 	owner, err := findCustomerOwner(ctx, sub.Customer.ID)
 	if err != nil {
@@ -251,7 +258,7 @@ func handleSubscriptionCreated(ctx context.Context, sub *stripe.Subscription) {
 
 	// Get the price ID from the first item
 	var priceID string
-	if len(sub.Items.Data) > 0 {
+	if sub.Items != nil && len(sub.Items.Data) > 0 && sub.Items.Data[0].Price != nil {
 		priceID = sub.Items.Data[0].Price.ID
 	}
 
