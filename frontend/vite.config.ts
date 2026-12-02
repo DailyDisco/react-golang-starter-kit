@@ -102,35 +102,62 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
-        manualChunks: {
-          // Core React
-          vendor: ['react', 'react-dom'],
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return;
+
+          // Core React (match subpaths like react-dom/client, react/jsx-runtime, and scheduler)
+          if (
+            id.includes('/node_modules/react/') ||
+            id.includes('/node_modules/react-dom/') ||
+            id.includes('/node_modules/scheduler/')
+          ) {
+            return 'vendor';
+          }
 
           // Routing & Data Fetching
-          router: ['@tanstack/react-router'],
-          query: ['@tanstack/react-query'],
+          if (id.includes('/node_modules/@tanstack/react-router')) return 'router';
+          if (id.includes('/node_modules/@tanstack/react-query')) return 'query';
 
           // Radix UI primitives are left to Rollup's default chunking: forcing them
           // into radix-core/radix-extended groups produced a cross-chunk circular
           // import (runtime "ye is not a function" crash on module eval).
 
           // Charts (heavy - ~150KB)
-          charts: ['recharts'],
+          if (id.includes('/node_modules/recharts/')) return 'charts';
 
           // Animation (heavy - ~100KB)
-          animation: ['framer-motion'],
+          if (id.includes('/node_modules/framer-motion/')) return 'animation';
 
           // Forms
-          forms: ['react-hook-form', '@hookform/resolvers', 'zod'],
+          if (
+            id.includes('/node_modules/react-hook-form/') ||
+            id.includes('/node_modules/@hookform/resolvers/') ||
+            id.includes('/node_modules/zod/')
+          ) {
+            return 'forms';
+          }
 
           // Utilities
-          utils: ['clsx', 'tailwind-merge', 'date-fns', 'lucide-react'],
+          if (
+            id.includes('/node_modules/clsx/') ||
+            id.includes('/node_modules/tailwind-merge/') ||
+            id.includes('/node_modules/date-fns/') ||
+            id.includes('/node_modules/lucide-react/')
+          ) {
+            return 'utils';
+          }
 
           // i18n
-          i18n: ['i18next', 'react-i18next', 'i18next-browser-languagedetector'],
+          if (
+            id.includes('/node_modules/i18next/') ||
+            id.includes('/node_modules/react-i18next/') ||
+            id.includes('/node_modules/i18next-browser-languagedetector/')
+          ) {
+            return 'i18n';
+          }
 
           // State management
-          state: ['zustand'],
+          if (id.includes('/node_modules/zustand/')) return 'state';
         },
       },
     },
