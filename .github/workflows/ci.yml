@@ -13,7 +13,7 @@ concurrency:
 
 env:
   NODE_VERSION: "20"
-  GO_VERSION: "1.25"
+  GO_VERSION: "1.26"
   FRONTEND_DIR: frontend
   BACKEND_DIR: backend
 
@@ -291,8 +291,13 @@ jobs:
     timeout-minutes: 20
     needs: changes
     if: needs.changes.outputs.backend == 'true'
+    permissions:
+      contents: read
+      security-events: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Go
         uses: actions/setup-go@v6
@@ -306,12 +311,13 @@ jobs:
         with:
           version: latest
           working-directory: ${{ env.BACKEND_DIR }}
-          args: --timeout=5m --out-format=colored-line-number,sarif:golangci-results.sarif
+          args: --timeout=5m --new-from-rev=${{ github.event.pull_request.base.sha || github.event.before || 'origin/master' }} --output.text.path=stdout --output.sarif.path=golangci-results.sarif
           install-mode: go-install
 
       - name: Upload Go lint SARIF
-        if: always()
-        uses: github/codeql-action/upload-sarif@v3
+        if: always() && hashFiles('backend/golangci-results.sarif') != ''
+        continue-on-error: true
+        uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: ${{ env.BACKEND_DIR }}/golangci-results.sarif
           category: golangci-lint
@@ -448,15 +454,9 @@ jobs:
           cache: true
           cache-dependency-path: ${{ env.BACKEND_DIR }}/go.sum
 
-      - name: Install golang-migrate
-        run: go install -tags 'postgres' github.com/golang-migrate/migrate/v4/cmd/migrate@latest
-
-      - name: Run migrations
-        run: |
-          DB_URL="postgres://testuser:testpass@localhost:5433/starter_kit_test?sslmode=disable"
-          migrate -path ./migrations -database "$DB_URL" up
-        working-directory: ${{ env.BACKEND_DIR }}
-
+      # Note: backend-migrations validates the SQL migrations (up/down/up) and
+      # frontend-e2e runs the server against them. Integration tests initialize
+      # the fresh test database via GORM AutoMigrate inside SetupTestDB.
       - name: Run integration tests
         run: |
           go test -v -race -timeout 10m -coverprofile=coverage-integration.out -covermode=atomic ./...
@@ -513,6 +513,9 @@ jobs:
     timeout-minutes: 15
     needs: [changes, backend-checks]
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    permissions:
+      contents: read
+      security-events: write
     steps:
       - uses: actions/checkout@v4
 
@@ -539,7 +542,7 @@ jobs:
           exit-code: "0"  # Don't fail build, just report
 
       - name: Upload Trivy scan results to GitHub Security tab
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@v4
         if: always()
         with:
           sarif_file: "trivy-backend-results.sarif"

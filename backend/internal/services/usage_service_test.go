@@ -243,16 +243,15 @@ func TestGetCurrentBillingPeriod(t *testing.T) {
 	}
 
 	// End should be the last day of the current month
-	// (first day of next month minus 1 second, but date only shows as last day)
-	expectedEndMonth := now.Month()
-	if now.Month() == time.December {
-		expectedEndMonth = time.January
-	} else {
-		expectedEndMonth = now.Month()
+	// (first day of next month minus 1 second, formatted as YYYY-MM-DD)
+	if endTime.Month() != now.Month() {
+		t.Errorf("end month = %v, want %v", endTime.Month(), now.Month())
 	}
-	// The end date should be in the same month as start
-	if endTime.Month() != expectedEndMonth {
-		t.Errorf("end month = %v, want %v", endTime.Month(), expectedEndMonth)
+	if endTime.Year() != now.Year() {
+		t.Errorf("end year = %d, want %d", endTime.Year(), now.Year())
+	}
+	if endTime.AddDate(0, 0, 1).Day() != 1 {
+		t.Errorf("end date %s is not the last day of the month", end)
 	}
 
 	// Start should be before or equal to now
