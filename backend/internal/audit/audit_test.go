@@ -98,8 +98,17 @@ func TestLogEntry_Integration(t *testing.T) {
 	tx := testutil.NewTestTransaction(t, db)
 	database.DB = tx.DB
 
-	userID := uint(1)
-	targetID := uint(2)
+	actor := &models.User{
+		Email:    "audit-log-entry@example.com",
+		Name:     "Audit Actor",
+		Password: "hashedpassword",
+		Role:     models.RoleAdmin,
+	}
+	if err := tx.DB.Create(actor).Error; err != nil {
+		t.Fatalf("Failed to seed actor user: %v", err)
+	}
+	userID := actor.ID
+	targetID := actor.ID
 
 	// Create a test request
 	req := httptest.NewRequest(http.MethodPost, "/api/users/2", nil)
@@ -138,8 +147,17 @@ func TestLogEntry_WithNilRequest_Integration(t *testing.T) {
 	tx := testutil.NewTestTransaction(t, db)
 	database.DB = tx.DB
 
-	userID := uint(1)
-	targetID := uint(2)
+	actor := &models.User{
+		Email:    "audit-log-entry@example.com",
+		Name:     "Audit Actor",
+		Password: "hashedpassword",
+		Role:     models.RoleAdmin,
+	}
+	if err := tx.DB.Create(actor).Error; err != nil {
+		t.Fatalf("Failed to seed actor user: %v", err)
+	}
+	userID := actor.ID
+	targetID := actor.ID
 
 	// Log entry without request
 	logEntryAsync(&userID, models.AuditTargetUser, &targetID, models.AuditActionCreate, nil, nil)
@@ -167,8 +185,17 @@ func TestLogWithMetadata_Integration(t *testing.T) {
 	tx := testutil.NewTestTransaction(t, db)
 	database.DB = tx.DB
 
-	userID := uint(1)
-	targetID := uint(2)
+	actor := &models.User{
+		Email:    "audit-log-entry@example.com",
+		Name:     "Audit Actor",
+		Password: "hashedpassword",
+		Role:     models.RoleAdmin,
+	}
+	if err := tx.DB.Create(actor).Error; err != nil {
+		t.Fatalf("Failed to seed actor user: %v", err)
+	}
+	userID := actor.ID
+	targetID := actor.ID
 	metadata := map[string]interface{}{
 		"reason":    "Testing",
 		"timestamp": time.Now().Unix(),

@@ -603,12 +603,13 @@ func CreateUser() http.HandlerFunc {
 		}
 
 		// Create user
+		verificationExpires := time.Now().Add(24 * time.Hour)
 		user := models.User{
 			Name:                req.Name,
 			Email:               req.Email,
 			Password:            hashedPassword,
 			VerificationToken:   &verificationToken,
-			VerificationExpires: time.Now().Add(24 * time.Hour).Format(time.RFC3339),
+			VerificationExpires: &verificationExpires,
 			EmailVerified:       true, // Admin-created users are pre-verified
 			IsActive:            true,
 			CreatedAt:           time.Now(),

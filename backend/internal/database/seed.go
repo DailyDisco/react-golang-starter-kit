@@ -125,7 +125,6 @@ func seedUsersInternal(config *SeedConfig) error {
 	}
 
 	now := time.Now()
-	farFutureStr := time.Now().Add(365 * 24 * time.Hour).Format(time.RFC3339)
 	farFutureTime := time.Now().Add(365 * 24 * time.Hour)
 
 	users := []models.User{
@@ -137,7 +136,7 @@ func seedUsersInternal(config *SeedConfig) error {
 			IsActive:             true,
 			EmailVerified:        true,
 			VerificationToken:    strPtr(generateUniqueToken()),
-			VerificationExpires:  farFutureStr,
+			VerificationExpires:  &farFutureTime,
 			PasswordResetToken:   strPtr(generateUniqueToken()),
 			PasswordResetExpires: &farFutureTime,
 			StripeCustomerID:     strPtr("cus_seed_superadmin"),
@@ -152,7 +151,7 @@ func seedUsersInternal(config *SeedConfig) error {
 			IsActive:             true,
 			EmailVerified:        true,
 			VerificationToken:    strPtr(generateUniqueToken()),
-			VerificationExpires:  farFutureStr,
+			VerificationExpires:  &farFutureTime,
 			PasswordResetToken:   strPtr(generateUniqueToken()),
 			PasswordResetExpires: &farFutureTime,
 			StripeCustomerID:     strPtr("cus_seed_admin"),
@@ -167,7 +166,7 @@ func seedUsersInternal(config *SeedConfig) error {
 			IsActive:             true,
 			EmailVerified:        true,
 			VerificationToken:    strPtr(generateUniqueToken()),
-			VerificationExpires:  farFutureStr,
+			VerificationExpires:  &farFutureTime,
 			PasswordResetToken:   strPtr(generateUniqueToken()),
 			PasswordResetExpires: &farFutureTime,
 			StripeCustomerID:     strPtr("cus_seed_premium"),
@@ -182,7 +181,7 @@ func seedUsersInternal(config *SeedConfig) error {
 			IsActive:             true,
 			EmailVerified:        true,
 			VerificationToken:    strPtr(generateUniqueToken()),
-			VerificationExpires:  farFutureStr,
+			VerificationExpires:  &farFutureTime,
 			PasswordResetToken:   strPtr(generateUniqueToken()),
 			PasswordResetExpires: &farFutureTime,
 			StripeCustomerID:     strPtr("cus_seed_user"),
@@ -197,7 +196,7 @@ func seedUsersInternal(config *SeedConfig) error {
 			IsActive:             true,
 			EmailVerified:        false,
 			VerificationToken:    strPtr(generateUniqueToken()),
-			VerificationExpires:  farFutureStr,
+			VerificationExpires:  &farFutureTime,
 			PasswordResetToken:   strPtr(generateUniqueToken()),
 			PasswordResetExpires: &farFutureTime,
 			StripeCustomerID:     strPtr("cus_seed_unverified"),
@@ -212,7 +211,7 @@ func seedUsersInternal(config *SeedConfig) error {
 			IsActive:             false,
 			EmailVerified:        true,
 			VerificationToken:    strPtr(generateUniqueToken()),
-			VerificationExpires:  farFutureStr,
+			VerificationExpires:  &farFutureTime,
 			PasswordResetToken:   strPtr(generateUniqueToken()),
 			PasswordResetExpires: &farFutureTime,
 			StripeCustomerID:     strPtr("cus_seed_inactive"),

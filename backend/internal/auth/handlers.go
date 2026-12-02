@@ -98,12 +98,13 @@ func RegisterUser(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Create user
+	verificationExpires := time.Now().Add(24 * time.Hour)
 	user := models.User{
 		Name:                req.Name,
 		Email:               normalizedEmail,
 		Password:            hashedPassword,
 		VerificationToken:   &verificationToken,
-		VerificationExpires: time.Now().Add(24 * time.Hour).Format(time.RFC3339),
+		VerificationExpires: &verificationExpires,
 		EmailVerified:       false, // In production, you might want to send verification email
 		IsActive:            true,
 		CreatedAt:           time.Now(),
@@ -433,18 +434,15 @@ func VerifyEmail(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Check if token is expired
-	if user.VerificationExpires != "" {
-		expiresTime, err := time.Parse(time.RFC3339, user.VerificationExpires)
-		if err != nil || time.Now().After(expiresTime) {
-			writeTokenExpired(w, r, "Verification token has expired")
-			return
-		}
+	if user.VerificationExpires != nil && time.Now().After(*user.VerificationExpires) {
+		writeTokenExpired(w, r, "Verification token has expired")
+		return
 	}
 
 	// Update user verification status
 	user.EmailVerified = true
 	user.VerificationToken = nil
-	user.VerificationExpires = ""
+	user.VerificationExpires = nil
 	user.UpdatedAt = time.Now()
 
 	if err := database.DB.Save(&user).Error; err != nil {

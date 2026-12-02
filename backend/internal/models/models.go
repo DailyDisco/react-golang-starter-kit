@@ -44,7 +44,7 @@ type User struct {
 	VerificationToken *string `json:"-" gorm:"uniqueIndex"`
 
 	// Verification token expiration time
-	VerificationExpires string `json:"-"`
+	VerificationExpires *time.Time `json:"-"`
 
 	// Password reset token (separate from verification token for security)
 	// Pointer type to allow NULL values that don't conflict with unique index
@@ -70,7 +70,7 @@ type User struct {
 	Role string `json:"role" gorm:"type:varchar(50);default:'user';index"`
 
 	// Stripe customer ID for billing (pointer to allow NULL for users without Stripe accounts)
-	StripeCustomerID *string `json:"-" gorm:"uniqueIndex"`
+	StripeCustomerID *string `json:"-" gorm:"unique"`
 
 	// OAuth provider (if user signed up via OAuth)
 	// example: google
@@ -767,6 +767,17 @@ type AuditLog struct {
 
 	// When the action occurred
 	CreatedAt string `json:"created_at" gorm:"index"`
+}
+
+// BeforeCreate ensures JSONB fields always contain valid JSON before insert.
+func (a *AuditLog) BeforeCreate(_ *gorm.DB) error {
+	if a.Changes == "" {
+		a.Changes = "{}"
+	}
+	if a.Metadata == "" {
+		a.Metadata = "{}"
+	}
+	return nil
 }
 
 // AuditLogResponse represents audit log data returned to the frontend
