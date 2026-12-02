@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { GithubIcon, LinkedinIcon, TwitterIcon } from "@/components/ui/brand-icons";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -17,22 +18,7 @@ import { SettingsService } from "@/services/settings/settingsService";
 import type { SocialLinks } from "@/services/types";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import {
-  Bell,
-  Camera,
-  Github,
-  Globe,
-  Linkedin,
-  Loader2,
-  Lock,
-  Mail,
-  MapPin,
-  Save,
-  Settings,
-  Trash2,
-  Twitter,
-  User,
-} from "lucide-react";
+import { Bell, Camera, Globe, Loader2, Lock, Mail, MapPin, Save, Settings, Trash2, User } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
@@ -399,7 +385,7 @@ function ProfileSettingsPage() {
                 <div className="space-y-2">
                   <Label htmlFor="twitter">Twitter / X</Label>
                   <div className="relative">
-                    <Twitter className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
+                    <TwitterIcon className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
                     <Input
                       id="twitter"
                       placeholder="username"
@@ -412,7 +398,7 @@ function ProfileSettingsPage() {
                 <div className="space-y-2">
                   <Label htmlFor="github">GitHub</Label>
                   <div className="relative">
-                    <Github className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
+                    <GithubIcon className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
                     <Input
                       id="github"
                       placeholder="username"
@@ -425,7 +411,7 @@ function ProfileSettingsPage() {
                 <div className="space-y-2">
                   <Label htmlFor="linkedin">LinkedIn</Label>
                   <div className="relative">
-                    <Linkedin className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
+                    <LinkedinIcon className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
                     <Input
                       id="linkedin"
                       placeholder="username"
