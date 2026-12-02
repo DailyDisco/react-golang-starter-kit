@@ -12,7 +12,7 @@ import importPlugin from 'eslint-plugin-import';
 import unicornPlugin from 'eslint-plugin-unicorn';
 import securityPlugin from 'eslint-plugin-security';
 import promisePlugin from 'eslint-plugin-promise';
-import vitestPlugin from 'eslint-plugin-vitest';
+import vitestPlugin from '@vitest/eslint-plugin';
 import reactRefreshPlugin from 'eslint-plugin-react-refresh';
 
 export default [
@@ -256,6 +256,7 @@ export default [
       ...vitestPlugin.configs.recommended.rules,
       'vitest/no-focused-tests': 'error',
       'vitest/no-disabled-tests': 'warn',
+      'vitest/no-conditional-expect': 'warn',
       '@typescript-eslint/no-explicit-any': 'off',
       '@typescript-eslint/no-unsafe-assignment': 'off',
       '@typescript-eslint/no-unsafe-member-access': 'off',
