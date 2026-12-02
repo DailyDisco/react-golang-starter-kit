@@ -4,9 +4,9 @@
   "devDependencies": {
     "@commitlint/cli": "^19.8.1",
     "@commitlint/config-conventional": "^19.8.1",
-    "@types/dompurify": "^3.0.5",
+    "@types/dompurify": "^3.2.0",
     "husky": "^9.1.7",
-    "lint-staged": "^16.1.5"
+    "lint-staged": "^16.4.0"
   },
   "scripts": {
     "prepare": "husky",
@@ -36,9 +36,9 @@
     "git-hooks": "Uses husky with pre-commit (lint-staged) and commit-msg (commitlint). Pre-push hook removed for faster workflow - CI handles testing."
   },
   "dependencies": {
-    "dompurify": "^3.3.1"
+    "dompurify": "^3.5.0"
   },
   "optionalDependencies": {
-    "@sentry/react": "^10.32.1"
+    "@sentry/react": "^10.78.0"
   }
 }
