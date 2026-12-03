@@ -1,0 +1,108 @@
+name: Dependabot Auto-Merge
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  auto-merge:
+    name: Auto-merge green minor/patch Dependabot PR
+    runs-on: ubuntu-latest
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.actor.login == 'dependabot[bot]'
+    steps:
+      - name: Verify PR eligibility and squash-merge
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          python3 - << 'PY'
+          import json
+          import os
+          import re
+          import subprocess
+          import sys
+
+          repo = os.environ["REPO"]
+          head_sha = os.environ["HEAD_SHA"]
+          head_branch = os.environ["HEAD_BRANCH"]
+
+          def gh(*args):
+              r = subprocess.run(["gh", *args], capture_output=True, text=True)
+              if r.returncode != 0:
+                  print(f"gh {' '.join(args)} failed: {r.stderr}", file=sys.stderr)
+                  sys.exit(1)
+              return r.stdout
+
+          prs = json.loads(
+              gh(
+                  "pr", "list", "-R", repo,
+                  "--state", "open",
+                  "--head", head_branch,
+                  "--json", "number,title,body,author,isDraft,baseRefName,headRefOid,mergeable,statusCheckRollup",
+              )
+          )
+          if len(prs) != 1:
+              print(f"Expected 1 open PR for branch {head_branch}, found {len(prs)}; skipping.")
+              sys.exit(0)
+
+          pr = prs[0]
+          author = (pr.get("author") or {}).get("login", "")
+          if author not in ("dependabot[bot]", "app/dependabot"):
+              print(f"PR #{pr['number']} author is {author!r}, not Dependabot; skipping.")
+              sys.exit(0)
+          if pr.get("isDraft") or pr.get("baseRefName") != "master":
+              print(f"PR #{pr['number']} is draft or not targeting master; skipping.")
+              sys.exit(0)
+          if pr.get("headRefOid") != head_sha:
+              print(f"PR #{pr['number']} head moved ({pr.get('headRefOid')} != {head_sha}); skipping.")
+              sys.exit(0)
+
+          # Confirm CI Success passed and no check failed on this head SHA
+          rollup = pr.get("statusCheckRollup") or []
+          ci_ok = False
+          for chk in rollup:
+              name = chk.get("name") or chk.get("context") or ""
+              concl = (chk.get("conclusion") or chk.get("state") or "").upper()
+              if concl in ("FAILURE", "ERROR", "TIMED_OUT", "CANCELLED"):
+                  print(f"PR #{pr['number']} has failing check {name} ({concl}); skipping.")
+                  sys.exit(0)
+              if name == "CI Success" and concl == "SUCCESS":
+                  ci_ok = True
+          if not ci_ok:
+              print(f"PR #{pr['number']} does not have a passing CI Success check; skipping.")
+              sys.exit(0)
+
+          # Fail-closed semver check: every "from v?X.Y... to v?A.B..." bump must stay on same major
+          # and never cross 0.x minor breaking bumps (for 0.x, only patch bumps auto-merge).
+          text = f"{pr.get('title', '')}\n{pr.get('body', '')}"
+          bumps = re.findall(
+              r"from\s+v?(\d+)\.(\d+)(?:\.(\d+))?\s+to\s+v?(\d+)\.(\d+)(?:\.(\d+))?",
+              text,
+              flags=re.IGNORECASE,
+          )
+          if not bumps:
+              print(f"PR #{pr['number']} has no parseable semver bumps; holding for manual review.")
+              sys.exit(0)
+
+          for old_maj, old_min, _old_pat, new_maj, new_min, _new_pat in bumps:
+              omaj, omin, nmaj, nmin = int(old_maj), int(old_min), int(new_maj), int(new_min)
+              if nmaj != omaj:
+                  print(f"PR #{pr['number']} includes major bump {omaj}.x -> {nmaj}.x; holding for manual review.")
+                  sys.exit(0)
+              if omaj == 0 and nmin != omin:
+                  print(f"PR #{pr['number']} includes 0.x minor bump 0.{omin} -> 0.{nmin}; holding for manual review.")
+                  sys.exit(0)
+
+          print(f"Auto-merging PR #{pr['number']} ({pr['title']}) at {head_sha}")
+          gh("pr", "merge", str(pr["number"]), "-R", repo, "--squash", "--match-head-commit", head_sha)
+          PY

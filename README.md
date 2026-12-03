@@ -1,6 +1,6 @@
 # React-Golang Starter Kit
 
-A modern, production-ready full-stack starter template combining **React 19** (with TanStack Router & Query) and **Go 1.25** (with Chi, GORM, JWT). Built for rapid SaaS development with Docker, featuring multi-tenant organizations, real-time WebSockets, i18n, Prometheus observability, Stripe billing, and comprehensive CI/CD with smart change detection.
+A modern, production-ready full-stack starter template combining **React 19** (with TanStack Router & Query) and **Go 1.27** (with Chi, GORM, JWT). Built for rapid SaaS development with Docker, featuring multi-tenant organizations, real-time WebSockets, i18n, Prometheus observability, Stripe billing, and comprehensive CI/CD with smart change detection.
 
 📚 **[Full Documentation](docs/README.md)**
 
@@ -55,7 +55,7 @@ docker compose logs -f
 
 ### Local Development
 
-**Prerequisites:** Go 1.25+, Node.js 20+ (LTS), PostgreSQL 17+
+**Prerequisites:** Go 1.27+, Node.js 22+ (LTS), PostgreSQL 17+
 
 ```bash
 # Configure environment
@@ -96,7 +96,7 @@ npm run dev
 
 ### Backend Stack
 
-- 🐹 **Go 1.25+** with Chi router
+- 🐹 **Go 1.27+** with Chi router
 - 🗄️ **GORM + PostgreSQL 17** - Powerful ORM and database
 - 🔐 **JWT Authentication** - Secure token-based auth with 2FA (TOTP)
 - 🏢 **Multi-Tenant Organizations** - Teams with roles and invitations
@@ -307,7 +307,8 @@ The GitHub Actions workflow includes:
 - **E2E Testing** - Playwright tests on Chromium
 - **Migration Validation** - Tests up/down/up cycle on real PostgreSQL
 - **Swagger Validation** - Ensures API docs stay current
-- **Compatibility Matrix** - Node 22 and Go 1.25 verification on master
+- **Compatibility Matrix** - Node 24 and Go 1.27 verification on master
+- **Dependabot Auto-Merge** - Automatically squash-merges green minor/patch Dependabot PRs while holding major bumps for manual review
 
 📖 **[Testing Guide →](docs/FRONTEND_GUIDE.md#testing)**
 
@@ -981,8 +982,8 @@ Smart detection runs only affected checks:
 ### Compatibility Matrix
 
 On `master` branch merges:
-- Node.js 22 verification
-- Go 1.25 verification
+- Node.js 24 verification
+- Go 1.27 verification
 - Full E2E test suite
 
 ### Running Locally

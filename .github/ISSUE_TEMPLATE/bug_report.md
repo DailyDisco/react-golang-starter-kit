@@ -14,7 +14,7 @@ A clear and concise description of what the bug is.
 
 - **OS**: [e.g., Ubuntu 22.04, macOS 14, Windows 11]
 - **Node version**: [e.g., 20.x, 22.x]
-- **Go version**: [e.g., 1.25]
+- **Go version**: [e.g., 1.27]
 - **Browser** (if frontend issue): [e.g., Chrome 120, Firefox 121]
 - **Docker version** (if applicable): [e.g., 24.0.7]
 
