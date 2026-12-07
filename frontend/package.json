@@ -104,7 +104,7 @@
   "devDependencies": {
     "@ianvs/prettier-plugin-sort-imports": "^4.7.1",
     "@playwright/test": "^1.65.2",
-    "@size-limit/file": "^12.1.0",
+    "@size-limit/file": "^14.3.0",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/eslint-plugin-query": "^5.108.4",
     "@tanstack/react-router-ssr-query": "^1.167.3",
