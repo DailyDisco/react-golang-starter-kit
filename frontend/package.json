@@ -71,7 +71,7 @@
     "@tanstack/react-query-devtools": "^5.108.4",
     "@tanstack/react-router": "^1.170.46",
     "@tanstack/react-router-devtools": "^1.167.4",
-    "@tanstack/react-table": "^8.21.3",
+    "@tanstack/react-table": "^9.3.1",
     "@testing-library/dom": "^10.4.2",
     "@vercel/analytics": "^2.0.1",
     "@vitejs/plugin-react": "^6.3.1",
