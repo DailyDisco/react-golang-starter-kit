@@ -220,7 +220,7 @@ jobs:
         working-directory: ${{ env.FRONTEND_DIR }}
 
       - name: Download frontend build
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: frontend-build
           path: ${{ env.FRONTEND_DIR }}/dist/
