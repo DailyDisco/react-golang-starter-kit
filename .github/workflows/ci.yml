@@ -103,14 +103,14 @@ jobs:
         working-directory: ${{ env.FRONTEND_DIR }}
 
       - name: Upload build artifact
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: frontend-build
           path: ${{ env.FRONTEND_DIR }}/dist/
           retention-days: 7
 
       - name: Upload coverage
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: frontend-coverage
           path: ${{ env.FRONTEND_DIR }}/coverage/
@@ -251,7 +251,7 @@ jobs:
           PLAYWRIGHT_BASE_URL: http://localhost:3000
 
       - name: Upload Playwright report
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         if: always()
         with:
           name: playwright-report
@@ -358,14 +358,14 @@ jobs:
         working-directory: ${{ env.BACKEND_DIR }}
 
       - name: Upload build artifact
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: backend-build
           path: ${{ env.BACKEND_DIR }}/backend-linux-amd64
           retention-days: 7
 
       - name: Upload coverage
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         if: hashFiles('backend/coverage.out') != ''
         with:
           name: backend-coverage
@@ -472,7 +472,7 @@ jobs:
           JWT_SECRET: "integration-test-jwt-secret-must-be-at-least-32-characters-long"
 
       - name: Upload integration coverage
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: backend-integration-coverage
           path: ${{ env.BACKEND_DIR }}/coverage-integration.out
