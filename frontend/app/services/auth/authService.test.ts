@@ -275,7 +275,7 @@ describe("AuthService", () => {
 
       // The error might be thrown either by our validation or by JSON.stringify in the logger
       // Either way, circular structures should cause an error
-      expect(() => AuthService.storeAuthData(authData as any)).toThrow();
+      expect(() => AuthService.storeAuthData(authData)).toThrow();
     });
   });
 
